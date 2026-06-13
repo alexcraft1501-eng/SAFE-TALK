@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafeTalk | Apoyo Emocional</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=Darker+Grotesque:wght@400;600;700&family=Ibarra+Real+Nova:wght@400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --dark-purple: #6A2C5A; --vibrant-purple: #8E44AD; 
+            --light-blue: #8FAADC; --vibrant-blue: #4A90E2; 
+            --vibrant-pink: #D84B79; --light-pink: #F8D7DA;
+            --chat-bot: #E0E0E0; --chat-user: #C792DF; 
+            --text-dark: #2C2C2C; --white: #FFFFFF;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Ibarra Real Nova', serif;
+            display: flex; flex-direction: column; align-items: center;
+            min-height: 100vh; background-color: var(--dark-purple);
+            overflow-x: hidden;
+        }
+
+        h1, .logo, .title-main { font-family: 'Berkshire Swash', cursive; font-weight: normal; }
+        .title-main { font-size: 3rem; line-height: 1.1; }
+        h2, h3, .subtitle { font-family: 'Darker Grotesque', sans-serif; font-weight: 700; }
+        h2 { font-size: 2rem; } h3 { font-size: 1.5rem; }
+        .body-text { font-size: 1.25rem; line-height: 1.5; }
+
+        .text-light { color: var(--white); } .text-dark { color: var(--text-dark); }
+        .center-text { text-align: center; }
+        .mb-1 { margin-bottom: 1rem; } .mb-2 { margin-bottom: 2rem; }
+        .mt-1 { margin-top: 1rem; } .mt-2 { margin-top: 2rem; }
+
+        .navbar {
+            width: 100%; padding: 1.5rem 2rem; display: flex;
+            justify-content: space-between; align-items: center;
+            background-color: rgba(0, 0, 0, 0.1); backdrop-filter: blur(5px); z-index: 100;
+        }
+        .navbar .logo { color: var(--white); font-size: 2rem; cursor: pointer; }
+        .nav-links { display: flex; gap: 1.5rem; }
+        .btn-text-nav { background: none; border: none; color: var(--white); font-family: 'Darker Grotesque'; font-size: 1.3rem; cursor: pointer; }
+
+        #app-container { width: 100%; flex-grow: 1; display: flex; position: relative; }
+        
+        /* TRANSICIONES FLUIDAS Y LIMPIAS */
+        .view {
+            display: none; width: 100%; min-height: 100vh;
+            padding: 4rem 2rem; position: absolute; top: 0; left: 0;
+        }
+        @keyframes slideIn {
+            0% { opacity: 0; transform: translateY(20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        .view.active { display: flex; flex-direction: column; align-items: center; animation: slideIn 0.5s ease-out forwards; z-index: 10; }
+
+        .view-dark-purple { background-color: var(--dark-purple); }
+        .view-light-blue { background-color: var(--light-blue); }
+        .view-vibrant-pink { background-color: var(--vibrant-pink); }
+        .view-vibrant-purple { background-color: var(--vibrant-purple); }
+
+        .hero-card, .content-wrapper { max-width: 900px; width: 100%; margin: 0 auto; }
+        .bg-white-rounded { background-color: var(--white); padding: 3rem; border-radius: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+
+        .tabs-container { display: flex; flex-wrap: wrap; gap: 1.5rem; justify-content: center; width: 100%; }
+        .tab-card { flex: 1; min-width: 250px; padding: 3rem 2rem; border-radius: 25px; text-align: center; cursor: pointer; transition: transform 0.3s; }
+        .tab-card:hover { transform: translateY(-5px); }
+
+        .bg-dark-purple { background-color: var(--dark-purple); }
+        .bg-vibrant-pink { background-color: var(--vibrant-pink); }
+        .bg-vibrant-blue { background-color: var(--vibrant-blue); }
+        .vibrant-blue { background-color: var(--vibrant-blue); }
+        .vibrant-pink { background-color: var(--vibrant-pink); }
+        .vibrant-purple { background-color: var(--vibrant-purple); }
+
+        .btn-primary { background-color: var(--vibrant-pink); color: var(--white); font-family: 'Darker Grotesque'; font-size: 1.5rem; font-weight: 700; padding: 1rem 2.5rem; border: none; border-radius: 40px; cursor: pointer; transition: 0.2s; }
+        .btn-primary:hover { transform: scale(1.05); }
+        .btn-text { background: none; border: none; font-family: 'Darker Grotesque'; font-size: 1.3rem; font-weight: 700; cursor: pointer; align-self: flex-start; }
+
+        /* CHAT */
+        .chat-container { width: 100%; max-width: 600px; display: flex; flex-direction: column; height: 70vh; }
+        .chat-box { flex-grow: 1; padding: 2rem 1rem; overflow-y: auto; display: flex; flex-direction: column; gap: 1.5rem; }
+        .message { max-width: 75%; padding: 1rem 1.5rem; border-radius: 25px; }
+        .bot-message { background-color: var(--chat-bot); color: var(--text-dark); align-self: flex-start; border-bottom-left-radius: 5px; }
+        .user-message { background-color: var(--chat-user); color: var(--white); align-self: flex-end; border-bottom-right-radius: 5px; }
+        .chat-input-area { display: flex; gap: 10px; padding: 1rem 0; }
+        .chat-input { flex-grow: 1; padding: 1rem 1.5rem; border: none; border-radius: 30px; background-color: var(--chat-bot); font-family: 'Ibarra Real Nova'; font-size: 1.1rem; outline: none; }
+        .btn-send { background-color: var(--chat-user); color: var(--white); border: none; width: 50px; height: 50px; border-radius: 50%; font-size: 1.5rem; cursor: pointer; }
+
+        /* IMÁGENES REALISTAS (Estilo limpio) */
+        .resource-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; }
+        .resource-card { padding: 1.5rem; text-align: center; }
+        .media-realista { width: 100%; height: 200px; object-fit: cover; border-radius: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); margin-top: 1rem; }
+        .mascota-img { width: 150px; height: 150px; object-fit: cover; border-radius: 50%; border: 4px solid var(--white); margin-bottom: 1rem; }
+
+        /* JUEGOS */
+        .game-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 1.5rem; max-width: 500px; margin: 0 auto; }
+        .carta { background-color: var(--vibrant-blue); height: 100px; border-radius: 15px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; color: transparent; cursor: pointer; transition: 0.3s; font-family: 'Darker Grotesque'; font-weight: bold; }
+        .carta.volteada { background-color: var(--white); color: var(--vibrant-blue); transform: rotateY(180deg); }
+        .texto-derecho { display: inline-block; transform: rotateY(180deg); }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+    <header class="navbar hidden" id="main-nav">
+        <h1 class="logo" onclick="navigateTo('view-principal')">SafeTalk</h1>
+        <nav class="nav-links">
+            <button class="btn-text-nav" onclick="navigateTo('view-principal')">Inicio</button>
+            <button class="btn-text-nav" onclick="navigateTo('view-contactos')">Contactos</button>
+        </nav>
+    </header>
+
+    <main id="app-container">
+        <section id="view-bienvenida" class="view active view-dark-purple">
+            <div class="hero-card text-light center-text mt-2">
+                <img src="https://images.unsplash.com/photo-1499209974431-9dddcece7f88?q=80&w=400&auto=format&fit=crop" alt="Paz Mental" class="mascota-img">
+                <h1 class="title-main">BIENVENIDO A SAFETALK</h1>
+                <p class="body-text mb-2">Un lugar donde las emociones importan, las voces se escuchan y la empatía nos conecta.</p>
+                <button class="btn-primary" onclick="navigateTo('view-principal')">Comenzar</button>
+            </div>
+        </section>
+
+        <section id="view-principal" class="view view-light-blue">
+            <h2 class="title-main center-text mb-2 text-dark mt-2">¿Cómo podemos ayudarte hoy?</h2>
+            <div class="tabs-container content-wrapper">
+                <div class="tab-card vibrant-blue" onclick="navigateTo('view-conocenos')">
+                    <h2 class="subtitle text-light">Conócenos</h2>
+                </div>
+                <div class="tab-card vibrant-pink" onclick="navigateTo('view-recursos')">
+                    <h2 class="subtitle text-light">Recursos Emocionales</h2>
+                </div>
+                <div class="tab-card vibrant-purple" onclick="navigateTo('view-historias')">
+                    <h2 class="subtitle text-light">Historias y Experiencias</h2>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-conocenos" class="view view-light-blue">
+            <button class="btn-text mb-1 text-dark" onclick="navigateTo('view-principal')">← Regresar</button>
+            <div class="content-wrapper bg-white-rounded">
+                <h2 class="title-main text-dark">¿Quiénes somos?</h2>
+                <p class="body-text text-dark mb-2">En SafeTalk somos un equipo de jóvenes comprometidos con crear un espacio seguro, positivo y accesible donde se pueda hablar abiertamente sobre la salud mental.</p>
+                <div class="tabs-container mt-2">
+                    <div class="tab-card bg-dark-purple" onclick="navigateTo('view-chat')">
+                        <h2 class="subtitle text-light">Chatea con Julieta</h2>
+                    </div>
+                    <div class="tab-card bg-vibrant-pink" onclick="navigateTo('view-juegos')">
+                        <h2 class="subtitle text-light">MINI JUEGOS</h2>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-chat" class="view view-dark-purple">
+            <button class="btn-text mb-1 text-light" onclick="navigateTo('view-conocenos')">← Regresar</button>
+            <div class="chat-container content-wrapper">
+                <div class="chat-box" id="chat-box">
+                    <div class="message bot-message">
+                        <p class="body-text">Hola, soy Julieta. Estoy aquí para escucharte y acompañarte. ¿Cómo te sientes hoy?</p>
+                    </div>
+                </div>
+                <div class="chat-input-area">
+                    <input type="text" id="user-input" placeholder="Escribe tu mensaje..." class="chat-input">
+                    <button class="btn-send" onclick="sendMessage()">➤</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-recursos" class="view view-vibrant-pink">
+            <button class="btn-text mb-1 text-light" onclick="navigateTo('view-principal')">← Regresar</button>
+            <div class="content-wrapper">
+                <h2 class="title-main text-light mb-2">Recursos Emocionales</h2>
+                <div class="resource-grid">
+                    <div class="resource-card bg-white-rounded">
+                        <h3 class="subtitle text-dark">Podcast</h3>
+                        <img src="https://images.unsplash.com/photo-1590602847861-f357a9332bbc?q=80&w=600&auto=format&fit=crop" alt="Podcast" class="media-realista">
+                    </div>
+                    <div class="resource-card bg-white-rounded">
+                        <h3 class="subtitle text-dark">Relajación</h3>
+                        <img src="https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?q=80&w=600&auto=format&fit=crop" alt="Relajación" class="media-realista">
+                    </div>
+                    <div class="resource-card bg-white-rounded">
+                        <h3 class="subtitle text-dark">Historias Visuales</h3>
+                        <img src="https://images.unsplash.com/photo-1529156069898-49953eb1b5ae?q=80&w=600&auto=format&fit=crop" alt="Historias" class="media-realista">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-juegos" class="view view-dark-purple">
+            <button class="btn-text mb-1 text-light" onclick="navigateTo('view-conocenos')">← Regresar</button>
+            <div class="content-wrapper bg-white-rounded center-text">
+                <h2 class="title-main text-dark mb-2">Encuentra los Pares</h2>
+                <div class="game-grid" id="tablero-memorama"></div>
+                <button class="btn-primary mt-2" onclick="generarTableroMemorama()">Reiniciar</button>
+            </div>
+        </section>
+
+        <section id="view-historias" class="view view-vibrant-purple">
+            <button class="btn-text mb-1 text-light" onclick="navigateTo('view-principal')">← Regresar</button>
+            <div class="content-wrapper bg-white-rounded">
+                <h2 class="title-main text-dark mb-2">Experiencias</h2>
+                <p class="body-text text-dark mb-2">Compartir lo que sentimos nos ayuda a sanar y conectar.</p>
+                <div style="background:#F8D7DA; padding:2rem; border-radius:20px; margin-bottom:1rem;">
+                    <p class="body-text text-dark">"Durante la universidad, la presión me hacía sentir que no era suficiente. Escuchar los podcasts me ayudó a entender que está bien pedir ayuda."</p>
+                    <p class="subtitle mt-1 text-dark">- Anónimo, 22 años.</p>
+                </div>
+                <div style="background:#D1E5F4; padding:2rem; border-radius:20px;">
+                    <p class="body-text text-dark">"Empecé a escribir lo que sentía y descubrí lo mucho que me ayuda a ordenar mi mente."</p>
+                    <p class="subtitle mt-1 text-dark">- Jorge, 22 años.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-contactos" class="view view-dark-purple">
+            <button class="btn-text mb-1 text-light" onclick="navigateTo('view-principal')">← Regresar</button>
+            <div class="content-wrapper bg-white-rounded">
+                <h2 class="title-main text-dark mb-2">Contactos</h2>
+                <p class="body-text mb-1"><strong>Correo:</strong> safetalk.mx@gmail.com</p>
+                <p class="body-text mb-1"><strong>WhatsApp:</strong> +52 938 123 4567</p>
+                <p class="body-text mb-2"><strong>Ubicación:</strong> Ciudad del Carmen, Campeche</p>
+                <h3 class="subtitle">Síguenos:</h3>
+                <p class="body-text">Instagram: @SafeTalkMx | Spotify: SafeTalk Podcast</p>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // Navegación SPA
+        function navigateTo(id) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            
+            const nav = document.getElementById('main-nav');
+            if(id === 'view-bienvenida') nav.classList.add('hidden');
+            else nav.classList.remove('hidden');
+            
+            if(id === 'view-juegos') generarTableroMemorama();
+            window.scrollTo(0,0);
+        }
+
+        // Lógica del Chatbot
+        const chatBox = document.getElementById('chat-box');
+        const userInput = document.getElementById('user-input');
+
+        function sendMessage() {
+            const text = userInput.value.trim();
+            if(!text) return;
+            appendMsg(text, 'user-message');
+            userInput.value = '';
+            
+            setTimeout(() => {
+                const respuestas = [
+                    "Entiendo cómo te sientes. SafeTalk es tu espacio seguro.",
+                    "Respirar profundo es el primer paso. ¿Has visto nuestros recursos?",
+                    "Es válido sentirte así, estoy aquí para escucharte."
+                ];
+                appendMsg(respuestas[Math.floor(Math.random() * respuestas.length)], 'bot-message');
+            }, 1000);
+        }
+
+        function appendMsg(text, cls) {
+            const div = document.createElement('div');
+            div.className = `message ${cls}`;
+            div.innerHTML = `<p class="body-text">${text}</p>`;
+            chatBox.appendChild(div);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        userInput.addEventListener('keypress', e => { if(e.key === 'Enter') sendMessage(); });
+
+        // Lógica del Memorama
+        let cartasVolteadas = [];
+        const emociones = ['Paz', 'Amor', 'Calma', 'Paz', 'Amor', 'Calma'];
+
+        function generarTableroMemorama() {
+            const tablero = document.getElementById('tablero-memorama');
+            tablero.innerHTML = '';
+            cartasVolteadas = [];
+            const mezcladas = emociones.sort(() => Math.random() - 0.5);
+            
+            mezcladas.forEach(emo => {
+                const carta = document.createElement('div');
+                carta.className = 'carta';
+                carta.dataset.valor = emo;
+                carta.onclick = () => voltear(carta);
+                tablero.appendChild(carta);
+            });
+        }
+
+        function voltear(carta) {
+            if(cartasVolteadas.length < 2 && !carta.classList.contains('volteada')) {
+                carta.classList.add('volteada');
+                carta.innerHTML = `<span class="texto-derecho">${carta.dataset.valor}</span>`;
+                cartasVolteadas.push(carta);
+                if(cartasVolteadas.length === 2) setTimeout(verificar, 1000);
+            }
+        }
+
+        function verificar() {
+            if(cartasVolteadas[0].dataset.valor !== cartasVolteadas[1].dataset.valor) {
+                cartasVolteadas.forEach(c => { c.classList.remove('volteada'); c.innerHTML = ''; });
+            }
+            cartasVolteadas = [];
+        }
+    </script>
+</body>
+</html>
